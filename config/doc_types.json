@@ -1,0 +1,186 @@
+{
+  "_note": "ไฟล์ตั้งค่ากฎต่อชนิดเอกสาร แก้ที่นี่เพื่อเพิ่มชนิด/คำพ้องความหมายโดยไม่ต้องแก้โค้ด ค่าที่ระบุว่า unverified ยังไม่ได้ยืนยันกับกฎหมาย/เอกสารจริง ให้ฝ่ายบัญชีตรวจ",
+  "labels": {
+    "document_no": [
+      "tax\\s*invoice\\s*no\\.?\\)?",
+      "ที่ใบกำกับภาษี\\s*\\(?\\s*tax\\s*invoice\\s*no\\.?\\)?",
+      "เลข\\S{0,3}\\s*[ใไเ]บเสร็จ[^:：\\n]*(?=[:：])",
+      "transaction\\s*id",
+      "ticket\\s*no",
+      "เลขที่เอกสาร",
+      "เลขที่ใบกำกับภาษี",
+      "เลขที่ใบก\\S{0,6}ภาษี",
+      "เลขที่\\s*/?\\s*no",
+      "invoice\\s*no",
+      "receipt\\s*no",
+      "inv\\s*no",
+      "abb\\s*no",
+      "(?<!card\\s)(?<!order\\s)(?<!ref\\.\\s)(?<!ref\\s)(?<!lane\\s)(?<!pump\\s)\\bno\\b\\.?",
+      "trip\\s*id",
+      "เลขที่?"
+    ],
+    "subtotal": [
+      "รวมเป็นเงิน",
+      "sub\\s*-?\\s*total",
+      "รวมเงิน",
+      "รวมรายการ",
+      "รวมก่อนภาษี",
+      "ราคาก่อนภาษี",
+      "ยอดก่อน",
+      "มูลค่าก่อน",
+      "ก่อนภาษี",
+      "ก[่อ]*น\\s*ภาษ",
+      "ก่อน\\s*vat",
+      "รว[มน]?เง",
+      "ค่าผ่านทาง\\s*/\\s*toll",
+      "toll\\s*(?:fee|charge|amount)",
+      "มูลค่าสินค้า",
+      "ราคาสินค้า",
+      "ยอดรวมก่อน"
+    ],
+    "discount_amount": [
+      "ส่วนลด",
+      "discount"
+    ],
+    "service_charge": [
+      "ค่าบริการ",
+      "service\\s*charge",
+      "svc"
+    ],
+    "vat_amount": [
+      "ภาษีมูลค่าเพิ่ม",
+      "vat",
+      "tax"
+    ],
+    "total_amount": [
+      "ยอดสุทธิ",
+      "รวมทั้งสิ้น",
+      "grand\\s*total",
+      "net\\s*total",
+      "net\\s*amount",
+      "ยอดรวมสุทธิ",
+      "ยอดเงินสุทธิ",
+      "เงินสุทธิ",
+      "รวมเป็นเงินทั้งสิ้น",
+      "รวมเงินทั้งสิ้น",
+      "ยอ\\S?\\s?รวมสุทธิ",
+      "รวมสุทธิ",
+      "ยอดชำระสุทธิ",
+      "ชำระสุทธิ",
+      "total\\s*paid",
+      "amount\\s*due",
+      "ยอดที่ต้องชำระ",
+      "ยอดรวม",
+      "ยอดชำระ",
+      "(?<!sub)(?<!sub )total"
+    ]
+  },
+  "vat_included_pattern": "ราคา\\s*(?:รวม|ได้รวม)\\s*(?:vat|ภาษี)|vat\\s*included|include[sd]?\\s*vat|รวม\\s*vat|vat\\s*incl",
+  "types": {
+    "debit_credit_note": {
+      "title": "ใบเพิ่มหนี้/ใบลดหนี้",
+      "detect": [
+        "ใบเพิ่มหนี้",
+        "ใบลดหนี้",
+        "debit\\s*note",
+        "credit\\s*note",
+        "เหตุผลในการ(?:เพิ่ม|ลด)หนี้",
+        "ใบกำกับภาษีเดิม"
+      ],
+      "min_hits": 1,
+      "required": [
+        "document_type",
+        "seller_tax_id",
+        "issue_date",
+        "reference_invoice_no",
+        "original_value",
+        "correct_value",
+        "total_amount"
+      ],
+      "labels": {
+        "reference_invoice_no": [
+          "อ้างถึงใบกำกับภาษีเลขที่",
+          "อ้างถึงใบกำกับภาษี"
+        ],
+        "original_value": [
+          "มูลค่าสินค้า(?:หรือบริการ)?ตามใบกำกับภาษีเดิม",
+          "ตามใบกำกับภาษีเดิม",
+          "\\(1\\)"
+        ],
+        "correct_value": [
+          "มูลค่าที่ถูกต้อง",
+          "\\(2\\)"
+        ],
+        "difference": [
+          "ผลต่าง"
+        ],
+        "total_amount": [
+          "\\(3\\)\\s*\\+\\s*\\(4\\)",
+          "รวม\\s*\\(3\\)"
+        ]
+      },
+      "checks": [
+        "note_diff",
+        "note_total"
+      ]
+    },
+    "full_tax_invoice": {
+      "title": "ใบกำกับภาษีเต็มรูป",
+      "detect": [
+        "ใบกำกับภาษี(?!อย่างย่อ)",
+        "tax\\s*invoice(?!\\s*\\(?abb)"
+      ],
+      "required": [
+        "document_type",
+        "seller_tax_id",
+        "issue_date",
+        "document_no",
+        "total_amount"
+      ],
+      "checks": [
+        "sum"
+      ]
+    },
+    "abbreviated_tax_invoice": {
+      "title": "ใบกำกับภาษีอย่างย่อ",
+      "detect": [
+        "ใบกำกับภาษีอย่างย่อ",
+        "abbreviated\\s*tax",
+        "abb\\.?\\s*tax",
+        "ใบกำกับภาษี\\s*\\(?อย่างย่อ",
+        "ย่างย่อ"
+      ],
+      "required": [
+        "document_type",
+        "seller_tax_id",
+        "issue_date",
+        "total_amount"
+      ],
+      "checks": [
+        "sum"
+      ]
+    },
+    "receipt": {
+      "title": "ใบเสร็จรับเงิน",
+      "detect": [
+        "ใบเสร็จรับเงิน",
+        "ใบเสร็จ",
+        "receipt"
+      ],
+      "required": [
+        "document_type",
+        "issue_date",
+        "total_amount"
+      ],
+      "checks": [
+        "sum"
+      ]
+    }
+  },
+  "priority": [
+    "debit_credit_note",
+    "abbreviated_tax_invoice",
+    "full_tax_invoice",
+    "receipt"
+  ]
+}

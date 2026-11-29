@@ -1,0 +1,13 @@
+streamlit>=1.50
+opencv-python-headless
+pytesseract
+pillow
+numpy
+pydantic>=2
+imagehash
+httpx
+pandas
+openpyxl
+pymupdf
+matplotlib
+pytest
